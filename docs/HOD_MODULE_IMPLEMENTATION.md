@@ -1,5 +1,7 @@
 # HoD Module Implementation Handover
 
+> Status note: Sections 1–9 preserve the original handover and planning context. The current checkout status and implemented GUI prototype are described in section 10.
+
 ## 1. Module Overview
 
 The Head of Department (HoD) module will provide two read-only views of information belonging to the authenticated HoD's department:
@@ -123,3 +125,21 @@ The authenticated HoD's department ID must be supplied by the application's auth
 Coordinate edits to shared files—especially `HoDService` and `HoDPanel`—before integrating each developer's work. Keep screen-specific implementation in the corresponding panel and its agreed service logic; avoid creating competing shared service classes or overwriting another developer's changes.
 
 Follow the group leader's instructions for branch naming, pull-request targets, and merging. This document does not prescribe a team-wide Git workflow or assume which branch is the integration target.
+
+## 10. Current GUI Prototype Status
+
+The current HoD GUI prototype is in `GUI/hod/` and contains the dashboard plus Department Staff, Department Course Units, Assign Lecturers, Department Results, Department Timetable, and Room Allocations screens. It uses a module-local mock repository; the header identifies the content as demo data.
+
+The prototype accepts the HoD display name and department name through the `HoDDashboard` constructor, and its screen navigation, staff search, timetable filter, and mock assignment actions are interactive. Login routing, password changes, and logout callbacks can be supplied by an integrating authentication module, but the current `GUI/LoginForm.java` is empty, so this module is not mounted into the login flow.
+
+The shared entity and service files are empty, and the SQL files do not define a schema. Consequently, all displayed records and assignment changes are in-memory examples only. Do not treat the mock repository as persistent or department authorization; replace it with agreed service calls and authenticated department context when those layers are implemented.
+
+The focused checks are in `tests/GUI/hod/HoDMockDataTest.java` and `tests/GUI/hod/HoDGuiInteractionTest.java`. The GUI interaction test exercises Swing navigation, read-only tables, search, assignment actions and validation, timetable filtering, results loading, and room allocation changes; it requires a non-headless desktop environment. From the repository root, compile and run both with:
+
+```powershell
+$classes = Join-Path $env:TEMP "resultshub-hod-tests"
+New-Item -ItemType Directory -Force -Path $classes | Out-Null
+javac -Xlint:all -encoding UTF-8 -d $classes GUI\hod\*.java tests\GUI\hod\*.java
+java -cp $classes GUI.hod.HoDMockDataTest
+java -cp $classes GUI.hod.HoDGuiInteractionTest
+```
