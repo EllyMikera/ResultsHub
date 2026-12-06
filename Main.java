@@ -13,50 +13,94 @@
 // Main has no package, so on the command line you run it as java -cp "out:lib/*" Main (Windows: out;lib/*).
 // Every other screen is reached from the login form, so Main is the only class that starts the app.
 
+//import config.DBConnection;
+//import GUI.LoginForm;
+//import javax.swing.JOptionPane;
+//import javax.swing.SwingUtilities;
+//import javax.swing.UIManager;
+//import java.sql.Connection;
+//import java.sql.SQLException;
+//
+//public class Main {
+//    public static void main(String[] args) {
+//        // 1. Set the native OS look and feel for Swing components
+//        try {
+//            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+//        } catch (Exception e) {
+//            System.err.println("Could not set system look and feel: " + e.getMessage());
+//        }
+//
+//        // 2. Verify database connectivity before launching the UI
+//        try (Connection conn = DBConnection.getConnection()) {
+//            if (conn == null || conn.isClosed()) {
+//                JOptionPane.showMessageDialog(
+//                    null,
+//                    "Unable to connect to the database. Check DB_URL, DB_USER and DB_PASSWORD, and make sure MySQL is running.",
+//                    "Database Connection Error",
+//                    JOptionPane.ERROR_MESSAGE
+//                );
+//                System.exit(1);
+//            }
+//        } catch (SQLException | IllegalStateException e) {
+//            JOptionPane.showMessageDialog(
+//                null,
+//                "Database connection failed: " + e.getMessage(),
+//                "Startup Error",
+//                JOptionPane.ERROR_MESSAGE
+//            );
+//            System.exit(1);
+//        }
+//
+//        // 3. Launch LoginForm on the Swing Event Dispatch Thread (EDT)
+//        SwingUtilities.invokeLater(() -> {
+//            LoginForm loginForm = new LoginForm();
+//            loginForm.displayLoginForm();
+//        });
+//    }
+//};
 
-import GUI.LoginForm;
-import config.DBConnection;
+//import GUI.admin.AdminDashboard;
+//
+//import javax.swing.SwingUtilities;
+//import javax.swing.UIManager;
+//
+//public class Main {
+//    public static void main(String[] args) {
+//        try {
+//            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+//        } catch (Exception e) {
+//            System.err.println("Could not set system look and feel: " + e.getMessage());
+//        }
+//
+//        SwingUtilities.invokeLater(() -> {
+//            new AdminDashboard().displayDashboard();
+//            new GUI.staff.StaffDashboard().displayDashboard();
+//            new GUI.student.StudentDashboard().displayDashboard();
+//        });
+//    }
+//}
 
-import javax.swing.JOptionPane;
+import GUI.staff.StaffDashboard;
+// import GUI.hod.HoDDashboard;
+import GUI.student.StudentDashboard;
+import GUI.admin.AdminDashboard;
+
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import java.sql.Connection;
-import java.sql.SQLException;
 
 public class Main {
     public static void main(String[] args) {
-        // 1. Set the native OS look and feel for Swing components
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
             System.err.println("Could not set system look and feel: " + e.getMessage());
         }
 
-        // 2. Verify database connectivity before launching the UI
-        try (Connection conn = DBConnection.getConnection()) {
-            if (conn == null || conn.isClosed()) {
-                JOptionPane.showMessageDialog(
-                    null,
-                    "Unable to connect to the database. Please check your .env settings and MySQL server.",
-                    "Database Connection Error",
-                    JOptionPane.ERROR_MESSAGE
-                );
-                return;
-            }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(
-                null,
-                "Database connection failed: " + e.getMessage(),
-                "Startup Error",
-                JOptionPane.ERROR_MESSAGE
-            );
-            return;
-        }
-
-        // 3. Launch LoginForm on the Swing Event Dispatch Thread (EDT)
         SwingUtilities.invokeLater(() -> {
-            LoginForm loginForm = new LoginForm();
-            loginForm.displayLoginForm();
+            new StaffDashboard().displayDashboard();
+            new AdminDashboard().displayDashboard();
+            new StudentDashboard().displayDashboard();
+//            new HoDDashboard().showDashboard();
         });
     }
 }

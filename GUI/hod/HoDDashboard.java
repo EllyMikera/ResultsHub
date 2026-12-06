@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @SuppressWarnings("serial")
-public final class HoDDashboard extends JFrame {
+public class HoDDashboard extends JFrame {
     private static final String DASHBOARD_CARD = "dashboard";
 
     private final HoDMockData data;
