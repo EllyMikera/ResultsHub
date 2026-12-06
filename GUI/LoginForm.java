@@ -234,12 +234,11 @@ public class LoginForm extends JFrame {
                                 new ChangePasswordDialog(LoginForm.this, authenticationService, account, true);
                         dialog.setVisible(true);
                         boolean changed = dialog.isPasswordChanged();
-                        authenticationService.logout();
                         passwordField.setText("");
                         if (changed) {
-                            JOptionPane.showMessageDialog(LoginForm.this,
-                                    "Password changed. Please log in again with your new password.",
-                                    "ResultHub", JOptionPane.INFORMATION_MESSAGE);
+                            openDashboard(account);
+                        } else {
+                            authenticationService.logout();
                         }
                     } else {
                         openDashboard(account);
