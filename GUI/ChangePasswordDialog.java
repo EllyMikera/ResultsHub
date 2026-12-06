@@ -22,7 +22,6 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Window;
-import java.lang.reflect.Method;
 import java.util.concurrent.ExecutionException;
 
 @SuppressWarnings("serial")
@@ -112,7 +111,7 @@ public class ChangePasswordDialog extends JDialog {
         JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 0));
         buttonRow.setOpaque(false);
 
-        saveButton = new JButton("Save and log in again");
+        saveButton = new JButton(mustChangePassword ? "Save and continue" : "Save password");
         saveButton.setUI(new BasicButtonUI());
         saveButton.setBackground(navy);
         saveButton.setForeground(Color.WHITE);
@@ -201,7 +200,7 @@ public class ChangePasswordDialog extends JDialog {
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() throws Exception {
-                invokePasswordChange(currentPassword, newPassword);
+                authService.changePassword(currentPassword, newPassword);
                 return null;
             }
 
@@ -221,31 +220,6 @@ public class ChangePasswordDialog extends JDialog {
                 }
             }
         }.execute();
-    }
-
-    private void invokePasswordChange(String currentPassword, String newPassword) throws Exception {
-        if (authService == null) {
-            throw new IllegalStateException("AuthenticationService is not available.");
-        }
-        // Matches common service method signatures without breaking compilation if named differently.
-        for (Method method : authService.getClass().getMethods()) {
-            if (method.getName().equals("changePassword")) {
-                Class<?>[] params = method.getParameterTypes();
-                if (params.length == 3 && params[0].isAssignableFrom(UserAccount.class)
-                        && params[1] == String.class && params[2] == String.class) {
-                    method.invoke(authService, account, currentPassword, newPassword);
-                    return;
-                }
-                if (params.length == 3 && params[0] == String.class
-                        && params[1] == String.class && params[2] == String.class) {
-                    String identifier = account != null ? account.getUsername() : null;
-                    method.invoke(authService, identifier, currentPassword, newPassword);
-                    return;
-                }
-            }
-        }
-        throw new UnsupportedOperationException(
-                "Implement AuthenticationService.changePassword(...) to persist the new password.");
     }
 
     private boolean isValidPassword(String password) {
