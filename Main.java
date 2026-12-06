@@ -80,11 +80,11 @@
 //    }
 //}
 
-import GUI.staff.StaffDashboard;
+//import GUI.staff.StaffDashboard;
 import GUI.hod.HodDashboard;
-import GUI.student.StudentDashboard;
-import GUI.admin.AdminDashboard;
-import GUI.LoginForm;
+//import GUI.student.StudentDashboard;
+//import GUI.admin.AdminDashboard;
+//import GUI.LoginForm;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -98,10 +98,10 @@ public class Main {
         }
 
         SwingUtilities.invokeLater(() -> {
-            new LoginForm().displayLoginForm();
-            new StaffDashboard().displayDashboard();
-            new AdminDashboard().displayDashboard();
-            new StudentDashboard().displayDashboard();
+//            new LoginForm().displayLoginForm();
+//            new StaffDashboard().displayDashboard();
+//            new AdminDashboard().displayDashboard();
+//            new StudentDashboard().displayDashboard();
             new HodDashboard().displayDashboard();
         });
     }

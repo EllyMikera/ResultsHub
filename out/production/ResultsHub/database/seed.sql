@@ -113,9 +113,9 @@ INSERT INTO Room (roomId, roomName, capacity) VALUES
   (@room_halla, 'Hall A', 120);
 
 INSERT INTO UserAccount (userId, username, passwordHash, role, staffId, studentNo, mustChangePassword, isActive) VALUES
-  (@usr_admin, 'admin', '$2a$10$TUw3LWmp5lT/jK56RnBzCO7b/dfzfo9oTOfgrWT7.v418ZeFdabbi', 'ADMIN', NULL, NULL, FALSE, TRUE),
-  (@usr_s001, 'S001', '$2a$10$4835aYr5QRk/lzFxqiVJi.oEG8/5mToRI01nKFMLgpWlJusooAhpi', 'STAFF', @staff_s001, NULL, FALSE, TRUE),
-  (@usr_s004, 'S004', '$2a$10$MMjVHQG6F3w1uTiw6kS7sO7tnZUW3sjdqI..HfzoAtGI6IAdmTRLK', 'HOD', @staff_s004, NULL, FALSE, TRUE),
+  (@usr_admin, 'Simba', '$2a$10$TUw3LWmp5lT/jK56RnBzCO7b/dfzfo9oTOfgrWT7.v418ZeFdabbi', 'ADMIN', NULL, NULL, FALSE, TRUE),
+  (@usr_s001, 'Solomon', '$2a$10$4835aYr5QRk/lzFxqiVJi.oEG8/5mToRI01nKFMLgpWlJusooAhpi', 'STAFF', @staff_s001, NULL, FALSE, TRUE),
+  (@usr_s004, 'Regulon', '$2a$10$MMjVHQG6F3w1uTiw6kS7sO7tnZUW3sjdqI..HfzoAtGI6IAdmTRLK', 'HOD', @staff_s004, NULL, FALSE, TRUE),
   (@usr_jane, 'CS/2023/0456', '$2a$10$1.nxuNrZ12KDigTbH71u/OCTMv9nfys8XNFy2cDnOuVXnT1SXpYhi', 'STUDENT', NULL, @stu_jane, FALSE, TRUE);
 
 INSERT INTO TeachingAssignment (assignmentId, staffId, courseCode, academicYear, semester) VALUES
