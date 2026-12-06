@@ -58,7 +58,8 @@ public class AuthenticationService {
                 return account;
             }
         } catch (SQLException e) {
-            throw new AuthenticationException("Could not reach the database.", e);
+            e.printStackTrace();
+            throw new AuthenticationException("Could not reach the database: " + e.getMessage(), e);
         }
     }
 
@@ -116,7 +117,8 @@ public class AuthenticationService {
             }
             userAccount.changePassword(newHash);
         } catch (SQLException e) {
-            throw new AuthenticationException("Could not change the password.", e);
+            e.printStackTrace();
+            throw new AuthenticationException("Could not reach the database: " + e.getMessage(), e);
         }
     }
 }

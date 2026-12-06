@@ -81,9 +81,10 @@
 //}
 
 import GUI.staff.StaffDashboard;
-// import GUI.hod.HoDDashboard;
+import GUI.hod.HodDashboard;
 import GUI.student.StudentDashboard;
 import GUI.admin.AdminDashboard;
+import GUI.LoginForm;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -97,10 +98,11 @@ public class Main {
         }
 
         SwingUtilities.invokeLater(() -> {
+            new LoginForm().displayLoginForm();
             new StaffDashboard().displayDashboard();
             new AdminDashboard().displayDashboard();
             new StudentDashboard().displayDashboard();
-//            new HoDDashboard().showDashboard();
+            new HodDashboard().displayDashboard();
         });
     }
 }
