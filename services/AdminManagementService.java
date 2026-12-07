@@ -1023,4 +1023,281 @@ public class AdminManagementService {
             ps.setString(index, value.trim());
         }
     }
+
+
+    // ============================================================
+    // Contract methods (BACKEND_INTEGRATION.md - Maina scope)
+    // These use entity.* types and UUID (BINARY(16)) per contract.
+    // Existing GUI/admin methods above are retained for compatibility.
+    // TO CONFIRM WITH DB TEAM: table/column names follow contract mapping.
+    // ============================================================
+
+    public boolean createStaff(entity.Staff staff) {
+        validateContractStaff(staff);
+        final String sql = "INSERT INTO Staff (staffId, staffNumber, name, `rank`, dateofBirth, gender, deptId) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String staffId = resolveOrGenerateUuid(staff.getStaffId());
+            staff.setStaffId(staffId);
+            ps.setBytes(1, utils.UUIDUtils.toBytes(staffId));
+            ps.setString(2, staff.getStaffNumber().trim());
+            ps.setString(3, staff.getName().trim());
+            ps.setString(4, staff.getRank().trim());
+            ps.setDate(5, Date.valueOf(staff.getDateOfBirth()));
+            ps.setString(6, staff.getGender().trim());
+            if (staff.getDeptId() == null || staff.getDeptId().trim().isEmpty()) {
+                ps.setNull(7, Types.BINARY);
+            } else {
+                ps.setBytes(7, utils.UUIDUtils.toBytes(staff.getDeptId().trim()));
+            }
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to create staff", e);
+        }
+    }
+
+    public boolean updateStaff(entity.Staff staff) {
+        validateContractStaff(staff);
+        requireContractUuid(staff.getStaffId(), "Staff ID");
+        final String sql = "UPDATE Staff SET staffNumber = ?, name = ?, `rank` = ?, dateofBirth = ?, gender = ?, deptId = ? WHERE staffId = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, staff.getStaffNumber().trim());
+            ps.setString(2, staff.getName().trim());
+            ps.setString(3, staff.getRank().trim());
+            ps.setDate(4, Date.valueOf(staff.getDateOfBirth()));
+            ps.setString(5, staff.getGender().trim());
+            if (staff.getDeptId() == null || staff.getDeptId().trim().isEmpty()) {
+                ps.setNull(6, Types.BINARY);
+            } else {
+                ps.setBytes(6, utils.UUIDUtils.toBytes(staff.getDeptId().trim()));
+            }
+            ps.setBytes(7, utils.UUIDUtils.toBytes(staff.getStaffId().trim()));
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to update staff", e);
+        }
+    }
+
+    public List<entity.Staff> getAllStaff() {
+        final String sql = "SELECT staffId, staffNumber, name, `rank`, dateofBirth, gender, deptId FROM Staff ORDER BY name";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            List<entity.Staff> result = new ArrayList<entity.Staff>();
+            while (rs.next()) {
+                result.add(mapContractStaff(rs));
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to load staff", e);
+        }
+    }
+
+    public java.util.Optional<entity.Staff> getStaffById(String staffId) {
+        requireContractUuid(staffId, "Staff ID");
+        final String sql = "SELECT staffId, staffNumber, name, `rank`, dateofBirth, gender, deptId FROM Staff WHERE staffId = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setBytes(1, utils.UUIDUtils.toBytes(staffId.trim()));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return java.util.Optional.of(mapContractStaff(rs));
+                }
+                return java.util.Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to load staff by ID", e);
+        }
+    }
+
+    public boolean createDepartment(entity.Department department) {
+        validateContractDepartment(department);
+        final String sql = "INSERT INTO Department (DeptId, name, hod) VALUES (?, ?, ?)";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String deptId = resolveOrGenerateUuid(department.getDeptId());
+            department.setDeptId(deptId);
+            ps.setBytes(1, utils.UUIDUtils.toBytes(deptId));
+            ps.setString(2, department.getName().trim());
+            if (department.getHod() == null || department.getHod().trim().isEmpty()) {
+                ps.setNull(3, Types.BINARY);
+            } else {
+                ps.setBytes(3, utils.UUIDUtils.toBytes(department.getHod().trim()));
+            }
+            return ps.executeUpdate() == 1;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to create department", e);
+        }
+    }
+
+    public boolean updateDepartment(entity.Department department) {
+        validateContractDepartment(department);
+        requireContractUuid(department.getDeptId(), "Department ID");
+        final String sql = "UPDATE Department SET name = ?, hod = ? WHERE DeptId = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, department.getName().trim());
+            if (department.getHod() == null || department.getHod().trim().isEmpty()) {
+                ps.setNull(2, Types.BINARY);
+            } else {
+                ps.setBytes(2, utils.UUIDUtils.toBytes(department.getHod().trim()));
+            }
+            ps.setBytes(3, utils.UUIDUtils.toBytes(department.getDeptId().trim()));
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to update department", e);
+        }
+    }
+
+    public List<entity.Department> getAllDepartments() {
+        final String sql = "SELECT DeptId, name, hod FROM Department ORDER BY name";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            List<entity.Department> result = new ArrayList<entity.Department>();
+            while (rs.next()) {
+                result.add(mapContractDepartment(rs));
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to load departments", e);
+        }
+    }
+
+    public boolean assignHOD(String departmentId, String staffId) {
+        requireContractUuid(departmentId, "Department ID");
+        requireContractUuid(staffId, "Staff ID");
+
+        final String staffSql = "SELECT deptId FROM Staff WHERE staffId = ?";
+        final String updateSql = "UPDATE Department SET hod = ? WHERE DeptId = ?";
+        try (Connection conn = DBConnection.getConnection()) {
+            byte[] deptBytes = utils.UUIDUtils.toBytes(departmentId.trim());
+            byte[] staffBytes = utils.UUIDUtils.toBytes(staffId.trim());
+
+            try (PreparedStatement ps = conn.prepareStatement(staffSql)) {
+                ps.setBytes(1, staffBytes);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        throw new IllegalArgumentException("Staff member not found: " + staffId);
+                    }
+                    byte[] staffDeptBytes = rs.getBytes("deptId");
+                    if (staffDeptBytes == null) {
+                        throw new IllegalArgumentException("Staff member has no department; cannot assign HOD.");
+                    }
+                    String staffDeptId = utils.UUIDUtils.fromBytes(staffDeptBytes);
+                    if (!staffDeptId.equalsIgnoreCase(departmentId.trim())) {
+                        throw new IllegalArgumentException("Cannot assign HOD: staff member must belong to the same department.");
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
+                ps.setBytes(1, staffBytes);
+                ps.setBytes(2, deptBytes);
+                return ps.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to assign HOD", e);
+        }
+    }
+
+    public boolean createStaffAccount(String staffId, String username, String initialPassword) {
+        requireContractUuid(staffId, "Staff ID");
+        requireText(username, "Username");
+        requireText(initialPassword, "Initial password");
+
+        // Reuse existing BCrypt password hashing (PasswordUtil/BCrypt).
+        String passwordHash = PasswordUtil.hashPassword(initialPassword);
+
+        final String existsSql = "SELECT 1 FROM UserAccount WHERE username = ?";
+        final String insertSql = "INSERT INTO UserAccount (userId, username, passwordHash, role, staffId, studentNo, mustChangePassword, isActive)"
+            + " VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = DBConnection.getConnection()) {
+            try (PreparedStatement check = conn.prepareStatement(existsSql)) {
+                check.setString(1, username.trim());
+                try (ResultSet rs = check.executeQuery()) {
+                    if (rs.next()) {
+                        throw new IllegalArgumentException("Username already exists.");
+                    }
+                }
+            }
+            try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+                ps.setBytes(1, utils.UUIDUtils.toBytes(utils.UUIDUtils.generateUUID()));
+                ps.setString(2, username.trim());
+                ps.setString(3, passwordHash);
+                ps.setString(4, "STAFF");
+                ps.setBytes(5, utils.UUIDUtils.toBytes(staffId.trim()));
+                ps.setNull(6, Types.BINARY);
+                ps.setBoolean(7, true);  // mustChangePassword on first login
+                ps.setBoolean(8, true);  // active
+                return ps.executeUpdate() == 1;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to create staff account", e);
+        }
+    }
+
+    private entity.Staff mapContractStaff(ResultSet rs) throws SQLException {
+        Date dob = rs.getDate("dateofBirth"); // contract column name
+        if (dob == null) {
+            dob = rs.getDate("dateOfBirth"); // fallback for alternate naming
+        }
+        byte[] deptBytes = rs.getBytes("deptId");
+        return new entity.Staff(
+            utils.UUIDUtils.fromBytes(rs.getBytes("staffId")),
+            rs.getString("staffNumber"),
+            rs.getString("name"),
+            rs.getString("rank"),
+            dob == null ? null : dob.toLocalDate(),
+            rs.getString("gender"),
+            deptBytes == null ? null : utils.UUIDUtils.fromBytes(deptBytes)
+        );
+    }
+
+    private entity.Department mapContractDepartment(ResultSet rs) throws SQLException {
+        byte[] hodBytes = rs.getBytes("hod");
+        return new entity.Department(
+            utils.UUIDUtils.fromBytes(rs.getBytes("DeptId")),
+            rs.getString("name"),
+            hodBytes == null ? null : utils.UUIDUtils.fromBytes(hodBytes)
+        );
+    }
+
+    private void validateContractStaff(entity.Staff staff) {
+        if (staff == null) throw new IllegalArgumentException("Staff details are required.");
+        requireText(staff.getStaffNumber(), "Staff number");
+        requireText(staff.getName(), "Name");
+        requireText(staff.getRank(), "Rank");
+        requireDate(staff.getDateOfBirth(), "Date of birth");
+        requireText(staff.getGender(), "Gender");
+        if (staff.getDeptId() != null && !staff.getDeptId().trim().isEmpty()) {
+            utils.UUIDUtils.toBytes(staff.getDeptId().trim());
+        }
+    }
+
+    private void validateContractDepartment(entity.Department department) {
+        if (department == null) throw new IllegalArgumentException("Department details are required.");
+        requireText(department.getName(), "Department name");
+        if (department.getHod() != null && !department.getHod().trim().isEmpty()) {
+            utils.UUIDUtils.toBytes(department.getHod().trim());
+        }
+    }
+
+    private void requireContractUuid(String value, String fieldName) {
+        if (value == null || value.trim().isEmpty()) {
+            throw new IllegalArgumentException(fieldName + " is required.");
+        }
+        utils.UUIDUtils.toBytes(value.trim());
+    }
+
+    private String resolveOrGenerateUuid(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return utils.UUIDUtils.generateUUID();
+        }
+        String trimmed = value.trim();
+        utils.UUIDUtils.toBytes(trimmed); // validate
+        return trimmed;
+    }
 }
+
